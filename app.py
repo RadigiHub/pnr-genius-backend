@@ -13,6 +13,7 @@ Deploy:
     Push this folder to Railway.app (see DEPLOY_GUIDE.md)
 """
 
+import os
 import re
 import json
 from datetime import datetime
@@ -285,7 +286,13 @@ def get_fare_flag(airline_code, booking_class):
 #   Amadeus ("TK OK"/"TK TL..."), Sabre ("TAW"), Galileo/Worldspan ("TKTL").
 #   FQTV element — the frequent-flyer SSR line ("SSR FQTV..."), or a compact
 #   Sabre-style "FFxx1234567" loyalty field.
-TICKETING_ELEMENT_RE = re.compile(r"\bTK\s*(?:OK|TL|XL)|\bTAW\b|\bTKTL\b", re.IGNORECASE)
+# Ticketing time-limit elements: Amadeus "TK TL10DEC/..." or "TK OK", Sabre
+# "1.TAW10MAR/" (entered 7TAW10DEC/), Travelport "T.TAU/10DEC", Worldspan
+# "7TAW/00/12DEC", plus the Sabre "TKT/TIME LIMIT" block heading.
+TICKETING_ELEMENT_RE = re.compile(
+    r"\bTK\s*(?:OK|TL|XL)|(?<![A-Z])TA[WU](?=[\d/])|\bTAW\b|\bTKTL\b|TKT/TIME LIMIT",
+    re.IGNORECASE,
+)
 FQTV_ELEMENT_RE = re.compile(r"\bFQTV\b|\bFREQUENT\s*FLYER\b|\bFF[A-Z]{2}\d{4,}\b", re.IGNORECASE)
 
 MIN_CONNECTION_MINUTES_DOMESTIC = 45
@@ -502,16 +509,37 @@ def calculate_duration(dep_time, arr_time, day_offset=0, origin_code=None, dest_
         return None
 
 
+# ~5,000 further airports (name, city, country, lat, lng) built from the
+# OpenFlights list, used when a code isn't in the hand-written table above.
+_AIRPORTS_EXTRA = {}
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "airports_extra.json"), encoding="utf-8") as _f:
+        _AIRPORTS_EXTRA = json.load(_f)
+except Exception:
+    _AIRPORTS_EXTRA = {}
+
+
+def _airport_record(code):
+    code = code.upper()
+    rec = AIRPORTS.get(code)
+    if rec:
+        return rec
+    extra = _AIRPORTS_EXTRA.get(code)
+    if extra:
+        return {"name": extra[0], "city": extra[1], "country": extra[2], "lat": extra[3], "lng": extra[4]}
+    return None
+
+
 def get_airport_info(code):
     code = code.upper()
-    return AIRPORTS.get(code, {"name": code, "city": code, "country": ""})
+    return _airport_record(code) or {"name": code, "city": code, "country": ""}
 
 
 def calculate_great_circle_distance(origin_code, dest_code):
     import math
 
-    origin = AIRPORTS.get(origin_code.upper())
-    dest = AIRPORTS.get(dest_code.upper())
+    origin = _airport_record(origin_code)
+    dest = _airport_record(dest_code)
 
     if not origin or not dest or "lat" not in origin or "lat" not in dest:
         return None
