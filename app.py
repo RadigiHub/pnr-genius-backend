@@ -134,7 +134,7 @@ AIRPORT_UTC_OFFSETS = {
     "SIN": 8, "BKK": 7, "KUL": 8, "HKG": 8,
     "NRT": 9, "HND": 9, "ICN": 9,
     "DEL": 5.5, "BOM": 5.5, "MAA": 5.5, "BLR": 5.5,
-    "SYD": 11, "MEL": 11,
+    "SYD": 10, "MEL": 10,
     "JED": 3, "RUH": 3, "MED": 3, "CAI": 2, "NBO": 3, "JNB": 2,
     "DAC": 6, "CGP": 6, "CMB": 5.5, "KTM": 5.75,
 }
@@ -147,158 +147,36 @@ DST_OBSERVING_AIRPORTS = {
 DST_SOUTHERN_HEMISPHERE = {"SYD", "MEL"}  # DST runs Oct-Apr instead of Mar-Oct
 
 
-# ---------------------------------------------------------------------------
-# EXTENDED REFERENCE DATA (additive)
-# Extra airports / airlines / standard-time UTC offsets so connections through
-# the Gulf, Middle East, South Asia, Europe, North America and Africa resolve
-# to real names and durations instead of bare codes. setdefault() is used so
-# nothing defined above can be overridden. Coordinates are approximate (used
-# only for distance / CO2 estimates).
-# ---------------------------------------------------------------------------
-_EXTRA_AIRPORTS = {
-    # code: (name, city, country, lat, lng, standard UTC offset)
-    # --- Gulf & Middle East ---
-    "BAH": ("Bahrain International", "Manama", "Bahrain", 26.2708, 50.6336, 3),
-    "KWI": ("Kuwait International", "Kuwait City", "Kuwait", 29.2266, 47.9689, 3),
-    "MCT": ("Muscat International", "Muscat", "Oman", 23.5933, 58.2844, 4),
-    "SHJ": ("Sharjah International", "Sharjah", "UAE", 25.3286, 55.5172, 4),
-    "DWC": ("Al Maktoum International", "Dubai", "UAE", 24.8960, 55.1614, 4),
-    "DMM": ("King Fahd International", "Dammam", "Saudi Arabia", 26.4712, 49.7979, 3),
-    "TIF": ("Taif International", "Taif", "Saudi Arabia", 21.4834, 40.5443, 3),
-    "YNB": ("Yanbu Prince Abdul Mohsin", "Yanbu", "Saudi Arabia", 24.1442, 38.0634, 3),
-    "AHB": ("Abha International", "Abha", "Saudi Arabia", 18.2404, 42.6566, 3),
-    "TUU": ("Tabuk Regional", "Tabuk", "Saudi Arabia", 28.3654, 36.6189, 3),
-    "AMM": ("Queen Alia International", "Amman", "Jordan", 31.7226, 35.9932, 3),
-    "BEY": ("Beirut Rafic Hariri", "Beirut", "Lebanon", 33.8209, 35.4884, 2),
-    "BGW": ("Baghdad International", "Baghdad", "Iraq", 33.2625, 44.2346, 3),
-    "NJF": ("Al Najaf International", "Najaf", "Iraq", 31.9899, 44.4043, 3),
-    "THR": ("Imam Khomeini International", "Tehran", "Iran", 35.4161, 51.1522, 3.5),
-    "MHD": ("Mashhad International", "Mashhad", "Iran", 36.2352, 59.6410, 3.5),
-    "HRG": ("Hurghada International", "Hurghada", "Egypt", 27.1783, 33.7994, 2),
-    "SSH": ("Sharm El Sheikh International", "Sharm El Sheikh", "Egypt", 27.9773, 34.3950, 2),
-    "ESB": ("Ankara Esenboga", "Ankara", "Turkey", 40.1281, 32.9951, 3),
-    "AYT": ("Antalya Airport", "Antalya", "Turkey", 36.8987, 30.8005, 3),
-    # --- South Asia ---
-    "SKT": ("Sialkot International", "Sialkot", "Pakistan", 32.5356, 74.3639, 5),
-    "MUX": ("Multan International", "Multan", "Pakistan", 30.2032, 71.4191, 5),
-    "LYP": ("Faisalabad International", "Faisalabad", "Pakistan", 31.3650, 72.9948, 5),
-    "UET": ("Quetta International", "Quetta", "Pakistan", 30.2514, 66.9378, 5),
-    "RYK": ("Shaikh Zayed International", "Rahim Yar Khan", "Pakistan", 28.3838, 70.2796, 5),
-    "AMD": ("Sardar Vallabhbhai Patel", "Ahmedabad", "India", 23.0772, 72.6347, 5.5),
-    "HYD": ("Rajiv Gandhi International", "Hyderabad", "India", 17.2403, 78.4294, 5.5),
-    "CCU": ("Netaji Subhas Chandra Bose", "Kolkata", "India", 22.6547, 88.4467, 5.5),
-    "COK": ("Cochin International", "Kochi", "India", 10.1520, 76.4019, 5.5),
-    "ATQ": ("Sri Guru Ram Dass Jee", "Amritsar", "India", 31.7096, 74.7973, 5.5),
-    "JAI": ("Jaipur International", "Jaipur", "India", 26.8242, 75.8122, 5.5),
-    "MLE": ("Velana International", "Male", "Maldives", 4.1918, 73.5290, 5),
-    "ZYL": ("Osmani International", "Sylhet", "Bangladesh", 24.9632, 91.8668, 6),
-    "KBL": ("Hamid Karzai International", "Kabul", "Afghanistan", 34.5659, 69.2123, 4.5),
-    "TAS": ("Tashkent International", "Tashkent", "Uzbekistan", 41.2579, 69.2812, 5),
-    # --- UK & Ireland ---
-    "STN": ("London Stansted", "London", "United Kingdom", 51.8860, 0.2389, 0),
-    "LTN": ("London Luton", "London", "United Kingdom", 51.8747, -0.3683, 0),
-    "LCY": ("London City", "London", "United Kingdom", 51.5053, 0.0553, 0),
-    "EDI": ("Edinburgh Airport", "Edinburgh", "United Kingdom", 55.9500, -3.3725, 0),
-    "GLA": ("Glasgow Airport", "Glasgow", "United Kingdom", 55.8719, -4.4331, 0),
-    "LPL": ("Liverpool John Lennon", "Liverpool", "United Kingdom", 53.3336, -2.8497, 0),
-    "NCL": ("Newcastle Airport", "Newcastle", "United Kingdom", 55.0375, -1.6917, 0),
-    "LBA": ("Leeds Bradford", "Leeds", "United Kingdom", 53.8659, -1.6606, 0),
-    "EMA": ("East Midlands Airport", "Nottingham", "United Kingdom", 52.8311, -1.3281, 0),
-    "BRS": ("Bristol Airport", "Bristol", "United Kingdom", 51.3827, -2.7191, 0),
-    "CWL": ("Cardiff Airport", "Cardiff", "United Kingdom", 51.3967, -3.3434, 0),
-    "BFS": ("Belfast International", "Belfast", "United Kingdom", 54.6575, -6.2158, 0),
-    "DUB": ("Dublin Airport", "Dublin", "Ireland", 53.4213, -6.2701, 0),
-    # --- Europe ---
-    "BRU": ("Brussels Airport", "Brussels", "Belgium", 50.9014, 4.4844, 1),
-    "ZRH": ("Zurich Airport", "Zurich", "Switzerland", 47.4647, 8.5492, 1),
-    "GVA": ("Geneva Airport", "Geneva", "Switzerland", 46.2381, 6.1089, 1),
-    "VIE": ("Vienna International", "Vienna", "Austria", 48.1103, 16.5697, 1),
-    "CPH": ("Copenhagen Airport", "Copenhagen", "Denmark", 55.6180, 12.6508, 1),
-    "ARN": ("Stockholm Arlanda", "Stockholm", "Sweden", 59.6519, 17.9186, 1),
-    "OSL": ("Oslo Gardermoen", "Oslo", "Norway", 60.1976, 11.1004, 1),
-    "HEL": ("Helsinki Airport", "Helsinki", "Finland", 60.3172, 24.9633, 2),
-    "ATH": ("Athens International", "Athens", "Greece", 37.9364, 23.9445, 2),
-    "LIS": ("Lisbon Humberto Delgado", "Lisbon", "Portugal", 38.7742, -9.1342, 0),
-    "WAW": ("Warsaw Chopin", "Warsaw", "Poland", 52.1657, 20.9671, 1),
-    "PRG": ("Vaclav Havel Prague", "Prague", "Czech Republic", 50.1008, 14.2600, 1),
-    "BUD": ("Budapest Ferenc Liszt", "Budapest", "Hungary", 47.4298, 19.2611, 1),
-    "DUS": ("Dusseldorf Airport", "Dusseldorf", "Germany", 51.2895, 6.7668, 1),
-    "HAM": ("Hamburg Airport", "Hamburg", "Germany", 53.6304, 9.9882, 1),
-    "BER": ("Berlin Brandenburg", "Berlin", "Germany", 52.3667, 13.5033, 1),
-    "CGN": ("Cologne Bonn", "Cologne", "Germany", 50.8659, 7.1427, 1),
-    "SJJ": ("Sarajevo International", "Sarajevo", "Bosnia and Herzegovina", 43.8246, 18.3315, 1),
-    # --- North America ---
-    "EWR": ("Newark Liberty", "Newark", "United States", 40.6895, -74.1745, -5),
-    "IAD": ("Washington Dulles", "Washington", "United States", 38.9531, -77.4565, -5),
-    "BOS": ("Boston Logan", "Boston", "United States", 42.3656, -71.0096, -5),
-    "ATL": ("Hartsfield-Jackson Atlanta", "Atlanta", "United States", 33.6407, -84.4277, -5),
-    "MIA": ("Miami International", "Miami", "United States", 25.7959, -80.2870, -5),
-    "DFW": ("Dallas Fort Worth", "Dallas", "United States", 32.8998, -97.0403, -6),
-    "IAH": ("George Bush Intercontinental", "Houston", "United States", 29.9902, -95.3368, -6),
-    "SFO": ("San Francisco International", "San Francisco", "United States", 37.6213, -122.3790, -8),
-    "SEA": ("Seattle-Tacoma", "Seattle", "United States", 47.4502, -122.3088, -8),
-    "DTW": ("Detroit Metropolitan", "Detroit", "United States", 42.2162, -83.3554, -5),
-    "PHL": ("Philadelphia International", "Philadelphia", "United States", 39.8744, -75.2424, -5),
-    "YUL": ("Montreal Trudeau", "Montreal", "Canada", 45.4706, -73.7408, -5),
-    "YYC": ("Calgary International", "Calgary", "Canada", 51.1215, -114.0076, -7),
-    # --- Africa ---
-    "CMN": ("Mohammed V International", "Casablanca", "Morocco", 33.3675, -7.5899, 1),
-    "ALG": ("Houari Boumediene", "Algiers", "Algeria", 36.6910, 3.2154, 1),
-    "TUN": ("Tunis Carthage", "Tunis", "Tunisia", 36.8510, 10.2272, 1),
-    "ADD": ("Addis Ababa Bole", "Addis Ababa", "Ethiopia", 8.9779, 38.7993, 3),
-    "LOS": ("Murtala Muhammed International", "Lagos", "Nigeria", 6.5774, 3.3212, 1),
-    "ACC": ("Kotoka International", "Accra", "Ghana", 5.6052, -0.1668, 0),
-    "KRT": ("Khartoum International", "Khartoum", "Sudan", 15.5895, 32.5532, 2),
-    "CPT": ("Cape Town International", "Cape Town", "South Africa", -33.9715, 18.6021, 2),
-    # --- Asia-Pacific ---
-    "PEK": ("Beijing Capital", "Beijing", "China", 40.0799, 116.6031, 8),
-    "PVG": ("Shanghai Pudong", "Shanghai", "China", 31.1443, 121.8083, 8),
-    "CAN": ("Guangzhou Baiyun", "Guangzhou", "China", 23.3924, 113.2988, 8),
-    "TPE": ("Taiwan Taoyuan", "Taipei", "Taiwan", 25.0777, 121.2328, 8),
-    "MNL": ("Ninoy Aquino International", "Manila", "Philippines", 14.5086, 121.0194, 8),
-    "CGK": ("Soekarno-Hatta", "Jakarta", "Indonesia", -6.1256, 106.6559, 7),
-    "DPS": ("Ngurah Rai International", "Bali", "Indonesia", -8.7482, 115.1675, 8),
-    "SGN": ("Tan Son Nhat", "Ho Chi Minh City", "Vietnam", 10.8188, 106.6520, 7),
-    "HAN": ("Noi Bai International", "Hanoi", "Vietnam", 21.2212, 105.8072, 7),
-    "PER": ("Perth Airport", "Perth", "Australia", -31.9403, 115.9669, 8),
-    "BNE": ("Brisbane Airport", "Brisbane", "Australia", -27.3842, 153.1175, 10),
-}
+# Accurate offsets for ~5,500 airports: an IANA time-zone name per IATA code
+# (airport_tz.json, built from the OpenFlights airport list) resolved with
+# zoneinfo, so daylight saving is correct for the actual travel date. The
+# small hand-written table above is only a fallback when this isn't available.
+_AIRPORT_TZ = {}
+try:
+    import os
+    from zoneinfo import ZoneInfo
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "airport_tz.json"), encoding="utf-8") as _f:
+        _tzdata = json.load(_f)
+    _AIRPORT_TZ = {code: _tzdata["zones"][i] for code, i in _tzdata["airports"].items()}
+except Exception:
+    _AIRPORT_TZ = {}
 
-_EXTRA_AIRLINES = {
-    "GF": "Gulf Air", "WY": "Oman Air", "KU": "Kuwait Airways", "RJ": "Royal Jordanian",
-    "ME": "Middle East Airlines", "J9": "Jazeera Airways", "XY": "flynas", "F3": "flyadeal",
-    "SM": "Air Cairo", "NP": "Nile Air", "UL": "SriLankan Airlines", "6E": "IndiGo",
-    "SG": "SpiceJet", "IX": "Air India Express", "PA": "Airblue", "ER": "SereneAir",
-    "9P": "Fly Jinnah", "PF": "Air Sial", "W5": "Mahan Air", "IR": "Iran Air",
-    "EI": "Aer Lingus", "SN": "Brussels Airlines", "LO": "LOT Polish Airlines",
-    "OK": "Czech Airlines", "A3": "Aegean Airlines", "TU": "Tunisair", "AT": "Royal Air Maroc",
-    "AH": "Air Algerie", "BG": "Biman Bangladesh Airlines", "BS": "US-Bangla Airlines",
-    "BI": "Royal Brunei Airlines", "GA": "Garuda Indonesia", "PR": "Philippine Airlines",
-    "VN": "Vietnam Airlines", "TG": "Thai Airways", "CA": "Air China", "CZ": "China Southern Airlines",
-    "MU": "China Eastern Airlines", "BR": "EVA Air", "CI": "China Airlines", "WB": "RwandAir",
-    "MK": "Air Mauritius", "XQ": "SunExpress", "VF": "AJet", "UX": "Air Europa",
-    "HV": "Transavia", "TO": "Transavia France", "DY": "Norwegian", "LS": "Jet2", "BY": "TUI Airways",
-    "EW": "Eurowings", "LA": "LATAM Airlines", "AV": "Avianca", "CM": "Copa Airlines",
-    "AM": "Aeromexico",
-}
 
-for _code, (_name, _city, _country, _lat, _lng, _utc) in _EXTRA_AIRPORTS.items():
-    AIRPORTS.setdefault(_code, {"name": _name, "city": _city, "country": _country, "lat": _lat, "lng": _lng})
-    AIRPORT_UTC_OFFSETS.setdefault(_code, _utc)
-for _code, _name in _EXTRA_AIRLINES.items():
-    AIRLINES.setdefault(_code, _name)
-
-# Daylight-saving regions for the added airports (same simplified month rule as above).
-DST_OBSERVING_AIRPORTS.update({
-    "STN", "LTN", "LCY", "EDI", "GLA", "LPL", "NCL", "LBA", "EMA", "BRS", "CWL", "BFS", "DUB",   # UK / Ireland
-    "BRU", "ZRH", "GVA", "VIE", "CPH", "ARN", "OSL", "HEL", "ATH", "LIS", "WAW", "PRG", "BUD",
-    "DUS", "HAM", "BER", "CGN", "SJJ",                                                             # EU / Europe
-    "EWR", "IAD", "BOS", "ATL", "MIA", "DFW", "IAH", "SFO", "SEA", "DTW", "PHL", "YUL", "YYC",    # North America
-    "BEY",                                                                                         # Lebanon
-})
+def _zoneinfo_offset(airport_code, date_iso):
+    zone = _AIRPORT_TZ.get(airport_code)
+    if not zone or not date_iso:
+        return None
+    try:
+        dt = datetime.strptime(date_iso, "%Y-%m-%d").replace(hour=12, tzinfo=ZoneInfo(zone))
+        return dt.utcoffset().total_seconds() / 3600
+    except Exception:
+        return None
 
 
 def get_utc_offset_for_date(airport_code, date_iso):
+    accurate = _zoneinfo_offset(airport_code, date_iso)
+    if accurate is not None:
+        return accurate
     base_offset = AIRPORT_UTC_OFFSETS.get(airport_code)
     if base_offset is None:
         return None
@@ -335,10 +213,19 @@ CABIN_CODES = {
     "O": "Economy Class", "R": "Economy Class",
 }
 
+# Meanings follow Travelport's published PNR status code list. TK/TL/TN are
+# schedule-change codes (the airline changed the flight), not confirmations,
+# and KL is a waitlisted request the airline has since confirmed.
 STATUS_CODES = {
-    "HK": "Confirmed", "KK": "Confirmed", "HL": "Waitlisted", "KL": "Waitlisted",
-    "UN": "Unable", "UC": "Unable", "NN": "Pending", "TK": "Confirmed", "RR": "Confirmed",
-    "SS": "Pending",  # "sold": action code printed on segments not yet confirmed (Sabre/Galileo)
+    "HK": "Confirmed", "KK": "Confirmed", "KL": "Confirmed",
+    "HL": "Waitlisted", "UU": "Waitlisted",
+    "UN": "Unable", "UC": "Unable", "US": "Unable",
+    "NN": "Pending", "PN": "Pending",
+    "TK": "Schedule change", "TL": "Schedule change", "TN": "Schedule change",
+    "SC": "Schedule change", "WK": "Schedule change", "WL": "Schedule change",
+    "WN": "Schedule change",
+    "RR": "Reconfirm",
+    "HX": "Cancelled", "XX": "Cancelled",
 }
 
 # Proactive fare flags: booking classes verified, per-airline, against each
@@ -663,81 +550,10 @@ def get_status_label(code):
 
 
 PASSENGER_PATTERN = re.compile(
-    r"\d+\.([A-Z\-]+)/([A-Z]+(?:\s[A-Z]+)?)(?=\s{2,}|\d+\.|$)",
+    r"\d+\.([A-Z\-]+)/([A-Z]+(?:\s[A-Z]+)?)(?=\s{2,}|\d+\.|\(|$)",
     re.IGNORECASE | re.MULTILINE,
 )
 TITLE_SUFFIX_PATTERN = re.compile(r"(MR|MRS|MS|MISS|MSTR|DR|CHD|INF)$", re.IGNORECASE)
-
-# Sabre / Travelport (Galileo) name element:
-#     <element>.<party size><SURNAME>/<GIVEN> <TITLE>[/<GIVEN> <TITLE>...]
-#     1.1SMITH/JOHN MR          one passenger
-#     1.2SMITH/JOHN MR/JANE MRS two passengers sharing a surname
-# The digit right after the dot is the party size, which is why the
-# Amadeus-style PASSENGER_PATTERN above (letters right after "1.") never
-# matched these lines. Amadeus-style lines have no digit there, so the two
-# patterns can never both match the same line.
-PASSENGER_PARTY_PATTERN = re.compile(r"^\s*\d+\.(\d+)([A-Z][A-Z'\-]*)/(.+?)\s*$", re.IGNORECASE)
-PASSENGER_PARTY_SPLIT_RE = re.compile(r"\s{2,}(?=\d+\.(?:\d+[A-Za-z]|I/))")
-# Infant element: "3.I/SINGH/AARAVINF*10JAN26" (surname/given, optional INF, optional *DOB)
-PASSENGER_INFANT_PATTERN = re.compile(r"^\s*\d+\.I/([A-Z][A-Z'\-]*)/(.+?)\s*$", re.IGNORECASE)
-# Titles glued to the end of a given name ("AMITMR", "KAVITACHD"). MS and DR are
-# deliberately NOT stripped when glued on: too many real names end in them (SAMS, ...).
-FUSED_TITLE_RE = re.compile(r"^(.{2,}?)(MRS|MISS|MSTR|CHD|INF|MR)$", re.IGNORECASE)
-TITLE_WORDS = {"MR", "MRS", "MS", "MISS", "MSTR", "DR", "CHD", "INF"}
-
-
-def parse_party_name_line(line):
-    """Passengers on one Sabre/Travelport-style name line (may hold several
-    elements separated by 2+ spaces, and several given names separated by
-    "/"). Returns [] when the line is not in that format."""
-    out = []
-    for chunk in PASSENGER_PARTY_SPLIT_RE.split(line.strip()):
-        inf = PASSENGER_INFANT_PATTERN.match(chunk)
-        if inf:
-            surname = inf.group(1)
-            given = re.split(r"\s{2,}", inf.group(2))[0].split("*")[0]
-            given = re.sub(r"[^A-Za-z' \-]", " ", given).split()
-            if given:
-                fused = FUSED_TITLE_RE.match(given[-1])
-                if fused and given[-1].upper().endswith("INF"):
-                    given[-1] = fused.group(1)
-                elif given[-1].upper() == "INF" and len(given) > 1:
-                    given = given[:-1]
-                first = " ".join(given)
-                out.append({
-                    "last_name": surname.strip().title(),
-                    "first_name": first.title(),
-                    "title": "INF",
-                    "full_name": f"{surname.strip().title()} {first.title()}".strip(),
-                })
-            continue
-        m = PASSENGER_PARTY_PATTERN.match(chunk)
-        if not m:
-            continue
-        surname = m.group(2)
-        names_part = re.split(r"\s{2,}", m.group(3))[0]  # ignore trailing columns
-        for token in names_part.split("/"):
-            token = token.split("*")[0]  # drop annotations such as "*P-C08"
-            words = re.sub(r"[^A-Za-z' \-]", " ", token).split()
-            if not words:
-                continue
-            title = ""
-            if len(words) > 1 and words[-1].upper() in TITLE_WORDS:
-                title = words[-1].upper()
-                words = words[:-1]
-            else:
-                fused = FUSED_TITLE_RE.match(words[-1])
-                if fused:
-                    title = fused.group(2).upper()
-                    words[-1] = fused.group(1)
-            first = " ".join(words)
-            out.append({
-                "last_name": surname.strip().title(),
-                "first_name": first.title(),
-                "title": title,
-                "full_name": f"{surname.strip().title()} {first.title()}".strip(),
-            })
-    return out
 
 MONTH_NAMES_RE = r"(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)"
 
@@ -745,7 +561,9 @@ MONTH_NAMES_RE = r"(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)"
 def parse_segment_line(line):
     line = line.strip()
 
-    line_num_match = re.match(r"^\d+\s+(.+)$", line)
+    # Amadeus/Sabre number segments as "2  BA 284 ..." and Galileo as
+    # "1. LH  102 ..." — accept a space or a dot after the line number.
+    line_num_match = re.match(r"^\d+(?:\.\s*|\s+)(.+)$", line)
     if not line_num_match:
         return None
     rest = line_num_match.group(1)
@@ -767,10 +585,6 @@ def parse_segment_line(line):
     airline = before_match.group(1)
     flight_num = before_match.group(2)
     booking_class = before_match.group(3) or before_match.group(4) or "Y"
-    # Additive audit flags (used only by the CRM API v1 route; every other
-    # caller ignores unknown keys): True when the value below was a default
-    # because the line did not actually contain it.
-    class_defaulted = not (before_match.group(3) or before_match.group(4))
 
     # Allow 0-3 spaces between origin and destination — some GDS dumps
     # (e.g. certain Galileo/Worldspan prints) space these out ("ISB  IST")
@@ -786,7 +600,7 @@ def parse_segment_line(line):
     # The leading status-code + count (e.g. "HK1") is optional — some GDS
     # dumps omit it entirely and go straight from the route to the times.
     times_match = re.match(
-        rf"^(?:([A-Z]{{2}})(\d{{1,2}})\s+)?(\d{{3,4}}[AP]?)\s+(\d{{3,4}}[AP]?)([+-]\d)?(?:\s+(\d{{1,2}}{MONTH_NAMES_RE}))?",
+        rf"^(?:([A-Z]{{2}})(\d{{1,2}})\s+)?(\d{{3,4}}[AP]?)\s+(\d{{3,4}}[AP]?)(?:[*+#](\d))?(?:\s+(\d{{1,2}}{MONTH_NAMES_RE}))?",
         after_route, re.IGNORECASE
     )
     if not times_match:
@@ -800,8 +614,6 @@ def parse_segment_line(line):
         "origin": origin.upper(),
         "dest": dest.upper(),
         "status": (times_match.group(1) or "HK").upper(),
-        "class_defaulted": class_defaulted,
-        "status_defaulted": times_match.group(1) is None,
         "status_count": times_match.group(2) or "1",
         "dep_raw": times_match.group(3),
         "arr_raw": times_match.group(4),
@@ -812,18 +624,71 @@ def parse_segment_line(line):
 
 def detect_gds(raw_text):
     text = raw_text.upper()
-    if "RP/" in text:
+    if re.search(r"^\s*RP/[A-Z0-9]{5,12}/", text, re.MULTILINE) or "RP/" in text:
         return "Amadeus"
-    if re.search(r"\d\.\d[A-Z]/\d{4}", text):
+    # Sabre: class letter on the flight number, a weekday letter after the
+    # date, and labelled blocks such as PHONES / TKT/TIME LIMIT.
+    if (
+        "TKT/TIME LIMIT" in text
+        or re.search(r"/DC[A-Z0-9]{2}\*[A-Z0-9]{6}", text)
+        or re.search(r"^\s*PHONES\s*$", text, re.MULTILINE)
+        or re.search(r"\d{2}[A-Z]{3} [A-Z] [A-Z]{6}\b", text)
+        or re.search(r"\d\.\d[A-Z]/\d{4}", text)
+    ):
         return "Sabre"
+    # Amadeus segment lines pasted without the header: a weekday digit
+    # between the date and the city pair (15JUL 4 LHRJFK).
+    if re.search(r"\d{2}[A-Z]{3} \d [A-Z]{6}\b", text):
+        return "Amadeus"
     if "SSR" in text and "RTSTR" in text:
         return "Amadeus"
+    # Galileo / Travelport: "1. LH  102 Y 22MAR FRAMUC", no weekday marker.
+    if re.search(r"^\s*\d+\.\s+[A-Z0-9]{2}\s+\d{1,4}\s+[A-Z]\s+\d{1,2}[A-Z]{3}\s+[A-Z]{3}", text, re.MULTILINE):
+        return "Galileo"
     if re.search(r"^\s*\d+\s+[A-Z]{1,2}\s+\d+[A-Z]\s", text, re.MULTILINE):
         return "Galileo"
     return "Auto-detected"
 
 
+# Sabre and Galileo put the party size after the dot: "1.3NGUYEN/LINH MRS/BAO MR/MAI MSTR"
+# means three travellers sharing the surname NGUYEN. Galileo glues the title on
+# ("1.1ROSSI/MARCOMR").
+PARTY_NAME_PATTERN = re.compile(r"^\s*\d+\.(\d{1,2})([A-Z][A-Z'\- ]*?)/(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+TITLES = ("MRS", "MISS", "MSTR", "MR", "MS", "DR", "CHD", "INF")
+
+
+def _split_title(token):
+    token = token.strip()
+    spaced = re.match(r"^(.*\S)\s+(MRS|MISS|MSTR|MR|MS|DR|CHD|INF)$", token, re.IGNORECASE)
+    if spaced:
+        return spaced.group(1).strip(), spaced.group(2).upper()
+    for t in TITLES:
+        if token.upper().endswith(t) and len(token) >= len(t) + 3:
+            return token[: -len(t)].strip(), t
+    return token, ""
+
+
+def parse_party_passengers(raw_text):
+    passengers = []
+    for m in PARTY_NAME_PATTERN.finditer(raw_text):
+        surname = m.group(2).strip()
+        for part in m.group(3).split("/"):
+            if not part.strip() or not re.match(r"^[A-Z]", part.strip(), re.IGNORECASE):
+                continue
+            first, title = _split_title(part)
+            passengers.append({
+                "last_name": surname.title(),
+                "first_name": first.title(),
+                "title": title,
+                "full_name": f"{surname.title()} {first.title()}".strip(),
+            })
+    return passengers
+
+
 def parse_passengers(raw_text):
+    party = parse_party_passengers(raw_text)
+    if party:
+        return party
     passengers = []
     for match in PASSENGER_PATTERN.finditer(raw_text):
         last_name, full_first_token = match.groups()
@@ -842,8 +707,6 @@ def parse_passengers(raw_text):
             "title": title,
             "full_name": f"{last_name.strip().title()} {first_name.title()}".strip(),
         })
-    for line in raw_text.split("\n"):
-        passengers.extend(parse_party_name_line(line))
     return passengers
 
 
@@ -874,7 +737,6 @@ def parse_segments(raw_text):
         dep_raw = parsed["dep_raw"]
         arr_raw = parsed["arr_raw"]
         arr_date = parsed["arr_date_str"]
-        arr_marker = parsed.get("arr_day_marker")
 
         iso_date, display_date = parse_pnr_date(date_str, min_date=running_min_date) or (None, date_str)
         if iso_date:
@@ -885,11 +747,21 @@ def parse_segments(raw_text):
         dep_time = format_time(dep_raw)
         arr_time = format_time(arr_raw)
 
+        # How many calendar days after departure the flight lands. Prefer an
+        # explicit marker ("0645*2", "540A+1"), then the printed arrival
+        # date, and only then guess from the clock times.
         day_offset = 0
-        if arr_marker is not None:
-            day_offset = arr_marker  # explicit "+1" / "-1" printed by the GDS
+        marker = parsed.get("arr_day_marker")
+        if marker:
+            day_offset = marker
         elif arr_date and arr_date.upper() != date_str.upper():
             day_offset = 1
+            if iso_date:
+                resolved = parse_pnr_date(arr_date, min_date=datetime.strptime(iso_date, "%Y-%m-%d"))
+                if resolved and resolved[0]:
+                    gap = (datetime.strptime(resolved[0], "%Y-%m-%d") - datetime.strptime(iso_date, "%Y-%m-%d")).days
+                    if 1 <= gap <= 3:
+                        day_offset = gap
         elif arr_time and dep_time and arr_time < dep_time:
             day_offset = 1
 
@@ -1032,41 +904,34 @@ def calculate_co2_estimate(segments):
     return round(total_kg, 1)
 
 
-RP_HEADER_RE = re.compile(r"^\s*RP/([A-Z0-9]{5,12})(?:/([A-Z0-9]{5,12}))?(.*)$", re.MULTILINE)
-
-
-def parse_rp_header(raw_text):
-    """Amadeus header line, e.g.
-        RP/DEL1S2100/DEL1S2100   AA/SU  21OCT26/0315Z   ABCD12
-    The two RP/ values are OFFICE IDs. The booking's record locator is the last
-    token on that line (6 alphanumerics). Returns (office_id, record_locator);
-    either may be None."""
-    m = RP_HEADER_RE.search(raw_text.upper())
-    if not m:
-        return None, None
-    office_id = m.group(1)
-    tokens = m.group(3).split()
-    locator = None
-    if tokens and re.fullmatch(r"[A-Z0-9]{6}", tokens[-1]):
-        locator = tokens[-1]
-    return office_id, locator
-
-
 def extract_pnr_reference(raw_text):
-    office_id, locator = parse_rp_header(raw_text)
-    if locator:
-        return locator
-    if office_id:
-        # Legacy behaviour kept for the website when the pasted header has no
-        # record locator at all: fall back to the office id, as before.
-        return office_id
+    text = raw_text.upper()
 
-    scan_text = "\n".join(
-        line for line in raw_text.split("\n") if not parse_party_name_line(line)
-    )
-    for token in re.findall(r"\b[A-Z0-9]{6}\b", scan_text.upper()):
-        if any(ch.isdigit() for ch in token):
-            return token
+    # Amadeus: the record locator is the last six characters of the header
+    # line (RP/OFFICE/OFFICE  AA/SU  10JUN27/0945Z  H4N8RX). The RP/ part
+    # is the office, not the booking.
+    for line in text.splitlines():
+        if line.strip().startswith("RP/"):
+            m = re.search(r"\s([A-Z0-9]{6})\s*$", line)
+            if m:
+                return m.group(1)
+            break
+
+    # Sabre: airline locator after /DC, e.g. /DCAA*RV3K9D
+    m = re.search(r"/DC[A-Z0-9]{2}\*([A-Z0-9]{6})", text)
+    if m:
+        return m.group(1)
+
+    # A labelled locator
+    m = re.search(r"(?:RECORD LOCATOR|LOCATOR|BOOKING REF(?:ERENCE)?|CONFIRMATION(?: NUMBER| CODE)?|PNR)\s*[:#-]?\s*([A-Z0-9]{6})\b", text)
+    if m and re.search(r"[A-Z]", m.group(1)) and re.search(r"\d", m.group(1)):
+        return m.group(1)
+
+    # A bare six-character code alone on its own line
+    for line in text.splitlines():
+        m = re.match(r"^\s*([A-Z0-9]{6})\s*$", line)
+        if m and re.search(r"[A-Z]", m.group(1)) and re.search(r"\d", m.group(1)):
+            return m.group(1)
     return None
 
 
@@ -1108,7 +973,6 @@ def parse_pnr(raw_text):
         "success": True,
         "gds_detected": gds_detected,
         "pnr_reference": pnr_ref,
-        "office_id": parse_rp_header(raw_text)[0],
         "passengers": passengers,
         "passenger_count": len(passengers),
         "segments": segments,
@@ -1167,7 +1031,7 @@ def split_batch_pnrs(raw_text):
     current = []
     seen_segment_in_current = False
     for line in lines:
-        is_passenger_line = bool(PASSENGER_PATTERN.search(line) or parse_party_name_line(line))
+        is_passenger_line = bool(PASSENGER_PATTERN.search(line) or PARTY_NAME_PATTERN.match(line))
         if is_passenger_line and seen_segment_in_current and current:
             blocks.append("\n".join(current))
             current = []
@@ -2704,573 +2568,6 @@ def cron_check_alerts():
         "users_touched": users_touched,
         "users_total": len(users),
     }), 200
-
-
-# ---------------------------------------------------------------------------
-# CRM API v1  —  server-to-server, API-key protected, versioned
-# ---------------------------------------------------------------------------
-# Built for the Times Travel CRM (Supabase Edge Function -> this route).
-# Design rules:
-#   * It calls the SAME canonical parser as the website (parse_pnr /
-#     parse_segment_line / parse_passengers / extract_pnr_reference /
-#     check_pnr_health). Nothing is re-implemented here.
-#   * It never invents data. Anything the PNR text did not actually contain
-#     comes back as null, and a machine-readable warning explains why.
-#   * Everything that looks like a flight/passenger line but could not be
-#     parsed is reported in review.unparsed_lines (the website silently skips
-#     such lines).
-#   * The website's /api/convert is untouched.
-#
-# Vercel env vars:
-#   CRM_API_KEY                   required, >= 32 characters, shared secret
-#   CRM_API_RATE_LIMIT_PER_HOUR   optional, default 1000 (whole CRM)
-#
-# Schema stability: within api_version "1" fields are only ever ADDED, never
-# renamed, removed or re-typed. A breaking change ships as /api/v2/convert.
-# ---------------------------------------------------------------------------
-
-CRM_API_KEY = os.environ.get("CRM_API_KEY", "")
-CRM_API_RATE_LIMIT_PER_HOUR = int(os.environ.get("CRM_API_RATE_LIMIT_PER_HOUR", "1000") or 1000)
-CRM_API_PNR_MAX_LENGTH = 20000
-CRM_API_VERSION = "1"
-CRM_PARSER_VERSION = "2026-10-21.5"
-CRM_API_MIN_KEY_LENGTH = 32
-
-CONFIRMED_STATUS_LABELS = {"Confirmed"}
-
-# A numbered line that carries a date-ish token, a route-ish token and two
-# time-ish numbers is treated as "meant to be a flight line". Deliberately
-# looser than parse_segment_line so that corrupted / unusual lines (truncated
-# month, extra prefix letter, ...) are REPORTED instead of silently skipped.
-V1_LINE_NUMBER_RE = re.compile(r"^\d+\s")
-V1_DATE_LIKE_RE = re.compile(r"\b\d{1,2}[A-Z]{2,3}\b", re.IGNORECASE)
-V1_ROUTE_LIKE_RE = re.compile(r"\b[A-Z]{3}\s{0,3}[A-Z]{3}\b|\b\d?\*?[A-Z]{3}\s{0,3}[A-Z]{3}\*?", re.IGNORECASE)
-V1_TIMES_LIKE_RE = re.compile(r"\b\d{3,4}[AP]?\s+\d{3,4}[AP]?\b", re.IGNORECASE)
-V1_OPERATED_BY_RE = re.compile(r"^OPERATED\s+BY\s+(.+?)\s*$", re.IGNORECASE)
-V1_OTHER_ELEMENT_RE = re.compile(r"^\d+\s+(HTL|HHL|CAR|CCR|ARNK|SVC|TRN|TUR|CRU)\b", re.IGNORECASE)
-V1_AIRLINE_LOCATOR_RE = re.compile(r"/DC([A-Z0-9]{2})\*([A-Z0-9]{5,6})\b", re.IGNORECASE)
-
-
-# The strict shape used before: "<n> <airline><flight>[class] ... <ddMMM>"
-V1_SEGMENT_LIKE_RE = re.compile(
-    rf"^\d+\s+[A-Z0-9]{{2}}\s*\d{{1,4}}[A-Z]?\s+.*\b\d{{1,2}}{MONTH_NAMES_RE}\b",
-    re.IGNORECASE,
-)
-
-
-def _v1_looks_like_flight_line(text):
-    if V1_SEGMENT_LIKE_RE.match(text):
-        return True
-    return bool(
-        V1_LINE_NUMBER_RE.match(text)
-        and V1_DATE_LIKE_RE.search(text)
-        and V1_ROUTE_LIKE_RE.search(text)
-        and V1_TIMES_LIKE_RE.search(text)
-    )
-V1_PASSENGER_LIKE_RE = re.compile(r"^\s*\d+\.\s*\d?[A-Za-z'\-]+/", re.IGNORECASE)
-V1_TICKETING_DEADLINE_RE = re.compile(
-    r"(?:(?<![A-Z])TK\s*TL|(?<![A-Z])TAW)\s*(\d{1,2})([A-Z]{3})(?:/(\d{3,4}))?",
-    re.IGNORECASE,
-)
-
-
-def _v1_response(payload, status=200, extra_headers=None):
-    payload = dict(payload)
-    payload["api_version"] = CRM_API_VERSION
-    resp = jsonify(payload)
-    resp.status_code = status
-    resp.headers["Cache-Control"] = "no-store"
-    resp.headers["X-PNRGenius-API-Version"] = CRM_API_VERSION
-    for k, v in (extra_headers or {}).items():
-        resp.headers[k] = v
-    return resp
-
-
-def _v1_error(code, message, status, details=None, extra_headers=None):
-    err = {"code": code, "message": message}
-    if details:
-        err["details"] = details
-    return _v1_response({"success": False, "error": err}, status, extra_headers)
-
-
-def _v1_auth_error():
-    """Returns an error response, or None when the caller is authorised."""
-    if len(CRM_API_KEY) < CRM_API_MIN_KEY_LENGTH:
-        # Fail closed: never run unauthenticated because of a missing/weak key.
-        return _v1_error(
-            "SERVER_NOT_CONFIGURED",
-            "CRM API key is not configured on the server.",
-            503,
-        )
-    supplied = request.headers.get("X-API-Key", "")
-    if not supplied or not hmac.compare_digest(
-        supplied.encode("utf-8"), CRM_API_KEY.encode("utf-8")
-    ):
-        return _v1_error("UNAUTHORIZED", "Missing or invalid API key.", 401)
-    return None
-
-
-def _v1_rate_limit_error():
-    if _account_rate_limit_ok("crm_api_rl", CRM_API_RATE_LIMIT_PER_HOUR):
-        return None
-    now = int(datetime.utcnow().timestamp())
-    retry_after = 3600 - (now % 3600)
-    return _v1_error(
-        "RATE_LIMITED",
-        "Hourly request limit reached for this API key.",
-        429,
-        extra_headers={"Retry-After": str(retry_after)},
-    )
-
-
-def _v1_warn(warnings, code, severity, message, segment_index=None):
-    warnings.append({
-        "code": code,
-        "severity": severity,          # "blocking" | "review" | "info"
-        "message": message,
-        "segment_index": segment_index,
-    })
-
-
-def _v1_valid_time(t):
-    if not t:
-        return False
-    try:
-        h, m = t.split(":")
-        return 0 <= int(h) <= 23 and 0 <= int(m) <= 59
-    except (ValueError, AttributeError):
-        return False
-
-
-def _v1_airport(code):
-    known = code in AIRPORTS
-    info = AIRPORTS.get(code, {})
-    return {
-        "code": code,
-        "name": info.get("name") if known else None,
-        "city": info.get("city") if known else None,
-        "country": info.get("country") if known else None,
-        "known": known,
-    }
-
-
-def _v1_scan_lines(raw_text):
-    """Walks the pasted text with the SAME canonical line parser the website
-    uses. Returns (segment_audits, unparsed_lines, other_elements).
-    segment_audits is aligned 1:1 with parse_pnr()'s segments (parse_segments
-    skips exactly the lines parse_segment_line rejects)."""
-    audits = []
-    unparsed = []
-    others = []
-    prev_audit = None  # the segment an immediately following "OPERATED BY" line belongs to
-    for line_number, line in enumerate(raw_text.split("\n"), start=1):
-        stripped = line.strip()
-        if not stripped:
-            continue
-        parsed = parse_segment_line(stripped)
-        if parsed:
-            audit = {"line_number": line_number, "raw_line": stripped, "p": parsed, "operated_by": None}
-            audits.append(audit)
-            prev_audit = audit
-            continue
-        op = V1_OPERATED_BY_RE.match(stripped)
-        if op and prev_audit is not None:
-            prev_audit["operated_by"] = op.group(1)
-            continue  # stays attached to that segment only; a second note is ignored
-        prev_audit = None
-        if _v1_looks_like_flight_line(stripped):
-            unparsed.append({
-                "line_number": line_number,
-                "text": stripped[:200],
-                "kind": "segment",
-                "reason": "Looks like a flight segment (date, route and times present) but could not be parsed. Possibly truncated or an unusual layout.",
-            })
-        elif V1_OTHER_ELEMENT_RE.match(stripped):
-            others.append({
-                "line_number": line_number,
-                "type": V1_OTHER_ELEMENT_RE.match(stripped).group(1).upper(),
-                "raw_line": stripped[:300],
-            })
-        elif (V1_PASSENGER_LIKE_RE.match(stripped)
-              and not PASSENGER_PATTERN.search(stripped)
-              and not parse_party_name_line(stripped)):
-            unparsed.append({
-                "line_number": line_number,
-                "text": stripped[:200],
-                "kind": "passenger",
-                "reason": "Looks like a passenger/name line but its format is not recognised.",
-            })
-    return audits, unparsed, others
-
-
-def _v1_ticketing(raw_text):
-    raw_lines = []
-    deadline = None
-    for line in raw_text.split("\n"):
-        stripped = line.strip()
-        if stripped and TICKETING_ELEMENT_RE.search(stripped):
-            raw_lines.append(stripped[:200])
-        if deadline is None and stripped:
-            m = V1_TICKETING_DEADLINE_RE.search(stripped.upper())
-            if m and m.group(2) in MONTHS:
-                resolved = parse_pnr_date(f"{m.group(1)}{m.group(2)}")
-                iso = resolved[0] if resolved else None
-                time_val = format_time(m.group(3)) if m.group(3) else None
-                if not _v1_valid_time(time_val):
-                    time_val = None
-                if iso:
-                    deadline = {
-                        "date_iso": iso,
-                        "time": time_val,
-                        "year_inferred": True,
-                        "raw": m.group(0).strip(),
-                    }
-    return {"raw_lines": raw_lines, "deadline": deadline}
-
-
-def build_crm_v1_payload(raw_text):
-    """Runs the canonical parser and wraps the result in the v1 contract.
-    Raises ValueError (with .args[0] a message) only for 'no segments'."""
-    today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    warnings = []
-
-    audits, unparsed, other_elements = _v1_scan_lines(raw_text)
-    base = parse_pnr(raw_text)               # canonical parser (raises ValueError)
-    base_segments = base["segments"]
-    if len(audits) != len(base_segments):    # defensive: should never happen
-        raise RuntimeError("segment audit misaligned")
-
-    # ---- passengers (never a placeholder) --------------------------------
-    parsed_passengers = parse_passengers(raw_text)
-    passengers = [
-        {
-            "index": i,
-            "last_name": p["last_name"],
-            "first_name": p["first_name"],
-            "title": p["title"] or None,
-            "full_name": p["full_name"],
-        }
-        for i, p in enumerate(parsed_passengers)
-    ]
-    if not passengers:
-        _v1_warn(warnings, "NO_PASSENGERS_PARSED", "blocking",
-                 "No passenger names could be read from this PNR. Enter passengers manually.")
-    if any(u["kind"] == "passenger" for u in unparsed):
-        _v1_warn(warnings, "UNPARSED_PASSENGER_LINE", "blocking",
-                 "At least one passenger line was not recognised, so the passenger list may be incomplete.")
-    if any(u["kind"] == "segment" for u in unparsed):
-        _v1_warn(warnings, "UNPARSED_SEGMENT_LINE", "blocking",
-                 "At least one flight-segment line could not be parsed, so the itinerary is incomplete. See review.unparsed_lines.")
-
-    # ---- PNR reference ----------------------------------------------------
-    # In an Amadeus header ("RP/DEL1S2100/DEL1S2100   AA/SU  21OCT26/0315Z   ABCD12")
-    # the RP/ values are OFFICE ids; the record locator is the last token.
-    office_id, header_locator = parse_rp_header(raw_text)
-    if header_locator:
-        pnr_reference, pnr_reference_source = header_locator, "amadeus_rp_header_last_token"
-        pnr_reference_candidate = None
-    else:
-        pnr_reference, pnr_reference_source = None, None
-        pnr_reference_candidate = None
-        # heuristic guess, but never an office id
-        scan = "\n".join(l for l in raw_text.split("\n")
-                         if not parse_party_name_line(l) and not RP_HEADER_RE.match(l))
-        for token in re.findall(r"\b[A-Z0-9]{6}\b", scan.upper()):
-            if any(ch.isdigit() for ch in token):
-                pnr_reference_candidate = token
-                break
-        if pnr_reference_candidate:
-            _v1_warn(warnings, "PNR_REFERENCE_UNCONFIRMED", "review",
-                     "No record locator on an RP/ header line. pnr_reference_candidate is a best-guess 6-character token and may not be the record locator.")
-        else:
-            _v1_warn(warnings, "PNR_REFERENCE_NOT_FOUND", "review",
-                     "No record locator could be found in the pasted text"
-                     + (" (the RP/ header carries only the office id)." if office_id else "."))
-
-    gds = base.get("gds_detected")
-    if gds == "Auto-detected":
-        gds = None
-        _v1_warn(warnings, "GDS_NOT_DETECTED", "info", "The source GDS could not be identified from the text.")
-
-    # ---- segments ---------------------------------------------------------
-    segments = []
-    for i, (seg, audit) in enumerate(zip(base_segments, audits)):
-        p = audit["p"]
-        seg_warn_codes = []
-
-        def sw(code, severity, message):
-            seg_warn_codes.append(code)
-            _v1_warn(warnings, code, severity, message, i)
-
-        origin_code = seg["origin"]["code"]
-        dest_code = seg["destination"]["code"]
-        origin = _v1_airport(origin_code)
-        destination = _v1_airport(dest_code)
-        for ap in (origin, destination):
-            if not ap["known"]:
-                sw("AIRPORT_UNKNOWN", "info",
-                   f"Airport {ap['code']} is not in the built-in airport list; name/city/country are null.")
-
-        dep_date = seg.get("date_iso")
-        dep_time = seg.get("departure_time")
-        arr_time = seg.get("arrival_time")
-        if not dep_date:
-            sw("DATE_UNRESOLVED", "blocking", "The departure date could not be resolved.")
-        for label, t in (("departure", dep_time), ("arrival", arr_time)):
-            if not _v1_valid_time(t):
-                sw("TIME_INVALID", "blocking", f"The {label} time is missing or not a valid 24h time.")
-                if label == "departure":
-                    dep_time = None
-                else:
-                    arr_time = None
-
-        # arrival date: prefer what the PNR line actually says
-        explicit = p.get("arr_date_str")
-        arr_date = seg.get("arrival_date_iso")
-        basis = "same_day_assumed"
-        corrected = False
-        if explicit and dep_date:
-            resolved = parse_pnr_date(explicit, min_date=datetime.strptime(dep_date, "%Y-%m-%d"))
-            iso = resolved[0] if resolved else None
-            if iso:
-                corrected = iso != arr_date
-                arr_date = iso
-                basis = "explicit_in_pnr"
-            else:
-                basis = "inferred_from_times"
-                sw("ARRIVAL_DATE_UNREADABLE", "review", "The arrival date in the PNR line could not be read; it was inferred from the times.")
-        elif p.get("arr_day_marker") is not None:
-            basis = "explicit_in_pnr"   # e.g. "0700+1" printed by the GDS
-        elif seg.get("overnight"):
-            basis = "inferred_from_times"
-            sw("ARRIVAL_DAY_INFERRED", "info",
-               "The line has no arrival date; next-day arrival was inferred because the arrival clock time is earlier than departure.")
-        day_offset = None
-        if dep_date and arr_date:
-            day_offset = (datetime.strptime(arr_date, "%Y-%m-%d") - datetime.strptime(dep_date, "%Y-%m-%d")).days
-
-        # booking class / cabin / status: null unless the line really had them
-        if p["class_defaulted"]:
-            booking_class, cabin_class, cabin_basis = None, None, None
-            sw("BOOKING_CLASS_NOT_IN_PNR", "review", "No booking class letter on this line; booking_class and cabin_class are null.")
-        else:
-            booking_class = p["booking_class"]
-            if booking_class in CABIN_CODES:
-                cabin_class, cabin_basis = CABIN_CODES[booking_class], "generic_booking_class_map"
-            else:
-                cabin_class, cabin_basis = None, None
-        if p["status_defaulted"]:
-            status_code, status_label = None, None
-            sw("STATUS_NOT_IN_PNR", "review", "No status code on this line; status is null (not assumed confirmed).")
-        else:
-            status_code = p["status"]
-            status_label = get_status_label(status_code)
-            if status_code not in STATUS_CODES:
-                sw("STATUS_UNKNOWN", "review", f"Status code {status_code} is not recognised.")
-            elif status_label not in CONFIRMED_STATUS_LABELS:
-                sw("SEGMENT_NOT_CONFIRMED", "review", f"Segment status is {status_label} ({status_code}), not confirmed.")
-
-        # duration: only when both airports have a known UTC offset
-        duration, reliable = None, False
-        if dep_time and arr_time and day_offset is not None \
-                and origin_code.upper() in AIRPORT_UTC_OFFSETS and dest_code.upper() in AIRPORT_UTC_OFFSETS:
-            duration = calculate_duration(dep_time, arr_time, day_offset, origin_code, dest_code, dep_date)
-            reliable = duration is not None
-        if not reliable:
-            sw("DURATION_NOT_AVAILABLE", "info", "Flight duration is null because a UTC offset is unknown for one of the airports.")
-
-        airline_code = seg["airline_code"]
-        airline_name = seg["airline_name"] if seg["airline_name"] != airline_code else None
-        # Sabre-style "/DCEK*PYAQMW": the airline's own confirmation locator
-        loc_match = V1_AIRLINE_LOCATOR_RE.search(audit["raw_line"])
-        airline_locator = (
-            {"carrier": loc_match.group(1).upper(), "locator": loc_match.group(2).upper()}
-            if loc_match else None
-        )
-
-        segments.append({
-            "index": i,
-            "raw_line": audit["raw_line"],
-            "source_line_number": audit["line_number"],
-            "operated_by": audit["operated_by"],
-            "airline_locator": airline_locator,
-            "airline_code": airline_code,
-            "airline_name": airline_name,
-            "flight_number": seg["flight_number"],
-            "flight_designator": f"{airline_code}{seg['flight_number']}",
-            "origin": origin,
-            "destination": destination,
-            "departure": {
-                "date_iso": dep_date,
-                "time": dep_time,
-                "local_datetime": f"{dep_date}T{dep_time}" if dep_date and dep_time else None,
-            },
-            "arrival": {
-                "date_iso": arr_date,
-                "time": arr_time,
-                "local_datetime": f"{arr_date}T{arr_time}" if arr_date and arr_time else None,
-                "day_offset": day_offset,
-                "day_basis": basis,    # explicit_in_pnr | inferred_from_times | same_day_assumed
-            },
-            "status_code": status_code,
-            "status": status_label,
-            "booking_class": booking_class,
-            "cabin_class": cabin_class,
-            "cabin_class_basis": cabin_basis,
-            "duration": duration,
-            "duration_is_estimate": True,
-            "duration_reliable": reliable,
-            "layover_after": None if corrected else seg.get("layover_after"),
-            "layover_minutes": None if corrected else seg.get("layover_minutes"),
-            "fare_flag": seg.get("fare_flag"),
-            "warnings": seg_warn_codes,
-        })
-
-    # ---- trip-level checks -------------------------------------------------
-    _v1_warn(warnings, "YEAR_INFERRED", "info",
-             "GDS text has no year. Dates are resolved to the next occurrence on or after meta.reference_date.")
-    first_date = next((s["departure"]["date_iso"] for s in segments if s["departure"]["date_iso"]), None)
-    if first_date:
-        gap = (datetime.strptime(first_date, "%Y-%m-%d") - today).days
-        if gap > 330:
-            _v1_warn(warnings, "FIRST_DEPARTURE_FAR_FUTURE", "review",
-                     f"The first departure resolves to {gap} days from today. If this PNR is for a trip that already happened or is about to, the year may be one year too late.")
-
-    for hc in base.get("health_checks", []):
-        if hc.get("severity") == "warning" and hc.get("type") != "ticketing_deadline_missing":
-            _v1_warn(warnings, "HEALTH_" + hc["type"].upper(), "review", hc["title"], hc.get("segment_index"))
-
-    ticketing = _v1_ticketing(raw_text)
-    if ticketing["raw_lines"] and ticketing["deadline"] is None:
-        _v1_warn(warnings, "TICKETING_DEADLINE_NOT_PARSED", "info",
-                 "A ticketing line exists but its deadline format was not recognised. See data.ticketing.raw_lines.")
-
-    # infants: a PNR that mentions an infant but yielded no INF passenger would
-    # silently under-count travellers (and mis-price the quote)
-    if re.search(r"\bSSR\s+INFT\b|^\s*\d+\.I/", raw_text, re.IGNORECASE | re.MULTILINE) \
-            and not any(p["title"] == "INF" for p in passengers):
-        _v1_warn(warnings, "INFANT_NOT_PARSED", "review",
-                 "The PNR mentions an infant (INFT / I/ element) but no infant passenger could be read. Check the traveller count.")
-
-    # open jaw / surface sector: a segment that does not start where the previous one ended
-    breaks = [i for i in range(len(segments) - 1)
-              if segments[i]["destination"]["code"] != segments[i + 1]["origin"]["code"]]
-    is_contiguous = not breaks
-    route_summary = base["route_summary"]
-    if breaks:
-        legs, start = [], 0
-        for b in breaks + [len(segments) - 1]:
-            legs.append(f"{segments[start]['origin']['code']} → {segments[b]['destination']['code']}")
-            start = b + 1
-        route_summary = " , ".join(legs)
-        for b in breaks:
-            _v1_warn(warnings, "NON_CONTIGUOUS_ROUTE", "info",
-                     f"Segment {b + 1} ends at {segments[b]['destination']['code']} but segment {b + 2} starts at "
-                     f"{segments[b + 1]['origin']['code']} (open jaw or surface sector). route_summary lists each leg separately.",
-                     b)
-
-    if other_elements:
-        _v1_warn(warnings, "NON_FLIGHT_ELEMENTS_PRESENT", "info",
-                 "The PNR contains hotel/car/other segments that are not parsed (listed raw in data.other_elements).")
-
-    severities = {w["severity"] for w in warnings}
-    needs_review = bool(severities & {"blocking", "review"})
-    confidence = "low" if "blocking" in severities else ("medium" if "review" in severities else "high")
-
-    return {
-        "success": True,
-        "data": {
-            "pnr_reference": pnr_reference,
-            "pnr_reference_source": pnr_reference_source,
-            "pnr_reference_candidate": pnr_reference_candidate,
-            "office_id": office_id,
-            "gds_detected": gds,
-            "passengers": passengers,
-            "passenger_count": len(passengers),
-            "segments": segments,
-            "segment_count": len(segments),
-            "route_summary": route_summary,
-            "is_contiguous_route": is_contiguous,
-            "is_round_trip": base["is_round_trip"] and is_contiguous,
-            "is_multi_city": base["is_multi_city"],
-            "ticketing": ticketing,
-            "health_checks": base["health_checks"],
-            "has_fare_flags": base["has_fare_flags"],
-            "other_elements": other_elements,
-        },
-        "review": {
-            "needs_review": needs_review,
-            "confidence": confidence,      # rule-based: high | medium | low (see docs)
-            "warnings": warnings,
-            "unparsed_lines": unparsed,
-        },
-        "meta": {
-            "parser_version": CRM_PARSER_VERSION,
-            "reference_date": today.strftime("%Y-%m-%d"),
-            "fields_not_supported": ["baggage", "terminal", "arrival_terminal", "departure_terminal"],
-        },
-    }
-
-
-@app.route("/api/v1/ping", methods=["GET"])
-def crm_v1_ping():
-    err = _v1_auth_error()
-    if err:
-        return err
-    return _v1_response({
-        "success": True,
-        "data": {"status": "ok", "parser_version": CRM_PARSER_VERSION},
-    })
-
-
-@app.route("/api/v1/convert", methods=["POST"])
-def crm_v1_convert():
-    err = _v1_auth_error()
-    if err:
-        return err
-    err = _v1_rate_limit_error()
-    if err:
-        return err
-
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return _v1_error("INVALID_JSON", "Request body must be a JSON object.", 400)
-    if "pnr" not in data:
-        return _v1_error("MISSING_PNR", "Missing 'pnr' field in request body.", 400)
-    pnr = data["pnr"]
-    if not isinstance(pnr, str):
-        return _v1_error("PNR_NOT_STRING", "'pnr' must be a string.", 400)
-    if not pnr.strip():
-        return _v1_error("EMPTY_PNR", "'pnr' is empty.", 400)
-    if len(pnr) > CRM_API_PNR_MAX_LENGTH:
-        return _v1_error("PNR_TOO_LONG",
-                         f"'pnr' exceeds {CRM_API_PNR_MAX_LENGTH} characters.", 413)
-
-    raw_text = pnr.replace("\r\n", "\n").replace("\r", "\n")
-
-    try:
-        blocks = split_batch_pnrs(raw_text)
-        if len(blocks) > 1:
-            return _v1_error(
-                "MULTIPLE_PNRS_DETECTED",
-                "The text appears to contain more than one PNR. Send one PNR per request.",
-                422,
-                details={"pnr_count": len(blocks)},
-            )
-        try:
-            payload = build_crm_v1_payload(raw_text)
-        except ValueError as ve:
-            audits, unparsed, other_elements = _v1_scan_lines(raw_text)
-            message = str(ve)
-            if "\n" not in raw_text.strip() and len(raw_text) > 200:
-                message += (" The text is a single line; the PNR's line breaks were probably lost when it was copied. "
-                            "Paste it again keeping one element per line.")
-            return _v1_error("NO_SEGMENTS_FOUND", message, 422,
-                             details={"unparsed_lines": unparsed})
-        return _v1_response(payload, 200)
-    except Exception:
-        # Never leak internals or echo PNR content.
-        return _v1_error("INTERNAL_ERROR", "Unexpected server error while parsing PNR.", 500)
 
 
 if __name__ == "__main__":
