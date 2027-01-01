@@ -335,6 +335,64 @@ def check_pnr_health(segments, raw_text):
             "segment_index": None,
         })
 
+    # Segment-status checks. These read the status each segment already
+    # carries and turn the ones that need a human decision into plain
+    # warnings. Meanings follow Travelport's published status-code list.
+    def _seg_label(idx):
+        seg = segments[idx]
+        return (f"{seg.get('airline_code', '')}{seg.get('flight_number', '')} "
+                f"{seg['origin']['code']}-{seg['destination']['code']}").strip()
+
+    sched = [i for i, sg in enumerate(segments) if sg.get("status") == "Schedule change"]
+    if sched:
+        names = ", ".join(_seg_label(i) for i in sched)
+        issues.append({
+            "type": "schedule_change",
+            "severity": "warning",
+            "title": "Airline schedule change on " + names,
+            "message": (
+                "A TK / TL / TN style status means the airline changed this "
+                "flight and the seat has been moved to the new times shown. "
+                "Compare them with the original booking, check every onward "
+                "connection, and tell the client before you accept the change "
+                "in your GDS. Whether a free change or refund applies depends "
+                "on the airline's own schedule-change policy."
+            ),
+            "segment_index": sched[0],
+        })
+
+    inactive = [i for i, sg in enumerate(segments) if sg.get("status") in ("Unable", "Cancelled")]
+    if inactive:
+        names = ", ".join(_seg_label(i) for i in inactive)
+        issues.append({
+            "type": "inactive_segment",
+            "severity": "warning",
+            "title": "Inactive segment: " + names,
+            "message": (
+                "This segment is not a live booking (unable or cancelled). If "
+                "a schedule-change line sits beside it, that line is the flight "
+                "the airline offered instead. Look at it before deleting "
+                "anything, then remove dead segments from the PNR; airlines "
+                "can charge agencies for inactive segments left in a booking."
+            ),
+            "segment_index": inactive[0],
+        })
+
+    waitlisted = [i for i, sg in enumerate(segments) if sg.get("status") == "Waitlisted"]
+    if waitlisted:
+        names = ", ".join(_seg_label(i) for i in waitlisted)
+        issues.append({
+            "type": "waitlisted_segment",
+            "severity": "warning",
+            "title": "Waitlisted, not confirmed: " + names,
+            "message": (
+                "A waitlisted segment does not have a guaranteed seat. Do not "
+                "describe this trip to the client as confirmed until it shows "
+                "as confirmed in the GDS."
+            ),
+            "segment_index": waitlisted[0],
+        })
+
     for i in range(len(segments) - 1):
         current = segments[i]
         nxt = segments[i + 1]
